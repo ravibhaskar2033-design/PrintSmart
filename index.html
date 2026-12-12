@@ -4,206 +4,241 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PrintSmart</title>
+<title>PrintSmart - Printing Management</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f3f6fc;
- color:#172033;
-}
-header{
- background:#101b36;
- color:white;
- padding:20px;
- text-align:center;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#172033}
+header{background:#101b36;color:white;padding:18px;text-align:center}
 header h1{color:#56a6ff;margin:0}
-.hero{
- background:#101b36;
- color:white;
- padding:40px 20px;
- text-align:center;
-}
+nav{display:flex;justify-content:center;gap:18px;padding:13px;background:#19294b;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+.hero{background:#101b36;color:white;text-align:center;padding:35px 15px}
 .hero h2{font-size:28px}
-main{
- max-width:600px;
- margin:auto;
- padding:20px;
-}
-.upload{
- background:white;
- padding:25px;
- border-radius:15px;
- box-shadow:0 3px 15px #0001;
- text-align:center;
-}
-input[type=file]{
- width:100%;
- padding:15px;
- margin:15px 0;
- border:2px dashed #2585ff;
- border-radius:10px;
-}
-button{
- background:#2585ff;
- color:white;
- border:0;
- padding:13px 25px;
- border-radius:8px;
- font-size:16px;
-}
-.result{
- margin-top:20px;
- padding:15px;
- background:#edf5ff;
- border-radius:10px;
- display:none;
-}
-#status{color:#1674ed}
-footer{
- margin-top:30px;
- background:#101b36;
- color:white;
- padding:20px;
- text-align:center;
-}
+main{max-width:750px;margin:auto;padding:15px}
+.card{background:white;padding:20px;margin:15px 0;border-radius:14px;box-shadow:0 3px 12px #0000000d}
+h2{margin-top:0}
+input,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd4e2;border-radius:8px;font-size:16px}
+button{background:#2585ff;color:white;padding:13px 18px;border:0;border-radius:8px;font-size:15px;cursor:pointer;margin:4px}
+button:hover{background:#1168d8}
+.result{background:#edf5ff;padding:15px;border-radius:10px;margin-top:12px}
+.price{font-size:27px;font-weight:bold;color:#1674ed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#edf5ff;padding:15px;border-radius:10px;text-align:center}
+.hidden{display:none}
+footer{background:#101b36;color:white;text-align:center;padding:22px;margin-top:25px}
+small{color:#64748b}
+@media(max-width:450px){.grid{grid-template-columns:1fr}}
+@media print{nav,button,.hero,footer{display:none!important}body{background:white}.card{box-shadow:none}}
 </style>
 </head>
 <body>
 
 <header>
 <h1>PrintSmart</h1>
-<p>Smart Printing Management</p>
+<p>Smart Printing Management System</p>
 </header>
 
-<div class="hero">
+<nav>
+<a href="#home">Home</a>
+<a href="#upload">PDF Upload</a>
+<a href="#billing">Billing</a>
+<a href="#admin">Dashboard</a>
+<a href="#plan">Plans</a>
+</nav>
+
+<div class="hero" id="home">
 <h2>आपकी प्रिंटिंग अब स्मार्ट!</h2>
-<p>PDF चुनें और अपने कुल पेज जानें।</p>
+<p>PDF Upload करें, पेज गिनें और तुरंत बिल बनाएँ।</p>
 </div>
 
 <main>
-<div class="upload">
+
+<section class="card" id="upload">
 <h2>📄 PDF Upload</h2>
-<p>अपनी PDF फाइल चुनें</p>
+<p>अपनी PDF फाइल चुनें। अधिकतम 20 MB।</p>
+<input type="file" id="pdfFile" accept=".pdf,application/pdf">
+<button onclick="readPDF()">PDF के पेज गिनें</button>
+<div id="pdfResult" class="result hidden">
+<p id="pdfName"></p>
+<h2 id="pdfPages"></h2>
+</div>
+<p id="pdfStatus"></p>
+</section>
 
-<input
- type="file"
- id="pdfFile"
- accept="application/pdf,.pdf"
->
+<section class="card" id="billing">
+<h2>💰 Automatic Billing</h2>
 
-<button onclick="countPages()">
-पेज गिनें
-</button>
+<label>ग्राहक का नाम</label>
+<input id="customer" placeholder="नाम लिखें">
 
-<div class="result" id="result">
-<h3>PDF की जानकारी</h3>
-<p id="fileName"></p>
-<h2 id="pageCount"></h2>
+<label>मोबाइल नंबर</label>
+<input id="mobile" type="tel" placeholder="मोबाइल नंबर">
+
+<label>प्रिंट का प्रकार</label>
+<select id="printType" onchange="calculate()">
+<option value="2">Black & White - ₹2/page</option>
+<option value="10">Colour - ₹10/page</option>
+</select>
+
+<label>कुल पेज</label>
+<input id="pages" type="number" min="1" placeholder="पेज संख्या" oninput="calculate()">
+
+<div class="result">
+<p>प्रति पेज कीमत: ₹<span id="rate">2</span></p>
+<p>कुल पेज: <span id="totalPages">0</span></p>
+<h2>कुल बिल: ₹<span id="totalBill">0</span></h2>
 </div>
 
-<p id="status"></p>
+<button onclick="makeOrder()">ऑर्डर बनाएँ</button>
+<button onclick="window.print()">बिल Print करें</button>
+
+<div id="orderResult" class="result hidden"></div>
+</section>
+
+<section class="card">
+<h2>📊 प्रिंट रेट</h2>
+<div class="grid">
+<div class="stat">
+<h3>Black & White</h3>
+<div class="price">₹2</div>
+<small>प्रति पेज</small>
 </div>
+<div class="stat">
+<h3>Colour Print</h3>
+<div class="price">₹10</div>
+<small>प्रति पेज</small>
+</div>
+</div>
+</section>
+
+<section class="card" id="admin">
+<h2>📈 Admin Dashboard</h2>
+<p>इस ब्राउज़र में बने ऑर्डर का हिसाब:</p>
+<div class="grid">
+<div class="stat">
+<h3 id="orderCount">0</h3>
+<small>कुल ऑर्डर</small>
+</div>
+<div class="stat">
+<h3>₹<span id="earning">0</span></h3>
+<small>कुल बिल राशि</small>
+</div>
+</div>
+<h3>ऑर्डर लिस्ट</h3>
+<div id="ordersList">अभी कोई ऑर्डर नहीं है।</div>
+</section>
+
+<section class="card" id="plan">
+<h2>⭐ PrintSmart Monthly Plan</h2>
+<div class="price">₹199 / महीना</div>
+<p>पहले 7 दिन Free Trial का प्रस्ताव।</p>
+<p>कोई वास्तविक भुगतान अभी सक्रिय नहीं है।</p>
+</section>
+
 </main>
 
 <footer>
-<p>© 2026 PrintSmart</p>
+<h3>PrintSmart</h3>
 <p>Smart Printing. Smart Business.</p>
+<p>© 2026 PrintSmart</p>
 </footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-async function countPages(){
- const input=document.getElementById('pdfFile');
- const status=document.getElementById('status');
- const result=document.getElementById('result');
+let currentPDFPages=0;
+let orders=[];
 
- result.style.display='none';
+function calculate(){
+ const pages=Math.floor(Number(document.getElementById('pages').value));
+ const rate=Number(document.getElementById('printType').value);
+ const valid=Number.isFinite(pages)&&pages>0?pages:0;
+ document.getElementById('rate').textContent=rate;
+ document.getElementById('totalPages').textContent=valid;
+ document.getElementById('totalBill').textContent=valid*rate;
+}
 
- if(!input.files.length){
-  status.textContent='पहले PDF फाइल चुनें।';
-  return;
- }
+async function readPDF(){
+ const file=document.getElementById('pdfFile').files[0];
+ const status=document.getElementById('pdfStatus');
+ const result=document.getElementById('pdfResult');
+ result.classList.add('hidden');
+ currentPDFPages=0;
 
- const file=input.files[0];
-
- if(file.type!=='application/pdf' &&
- !file.name.toLowerCase().endsWith('.pdf')){
-  status.textContent='केवल PDF फाइल चुनें।';
-  return;
- }
-
- if(file.size>20*1024*1024){
-  status.textContent='फाइल 20 MB से छोटी रखें।';
-  return;
- }
+ if(!file){status.textContent='पहले PDF चुनें।';return}
+ if(file.size>20*1024*1024){status.textContent='PDF 20 MB से छोटी होनी चाहिए।';return}
 
  try{
-  status.textContent='PDF पढ़ी जा रही है...';
-
-  const data=await file.arrayBuffer();
-  const pdf=await pdfjsLib.getDocument({
-   data:data
-  }).promise;
-
-  document.getElementById('fileName').textContent=
-   'फाइल: '+file.name;
-
-  document.getElementById('pageCount').textContent=
-   'कुल पेज: '+pdf.numPages;
-
-  result.style.display='block';
-  status.textContent='पेज सफलतापूर्वक गिने गए!';
-
- }catch(error){
-  status.textContent=
-   'PDF नहीं खुली। दूसरी PDF चुनकर देखें।';
+ status.textContent='PDF पढ़ी जा रही है...';
+ const data=await file.arrayBuffer();
+ const pdf=await pdfjsLib.getDocument({data}).promise;
+ currentPDFPages=pdf.numPages;
+ document.getElementById('pdfName').textContent='फाइल: '+file.name;
+ document.getElementById('pdfPages').textContent='कुल पेज: '+pdf.numPages;
+ document.getElementById('pages').value=pdf.numPages;
+ calculate();
+ result.classList.remove('hidden');
+ status.textContent='PDF सफलतापूर्वक पढ़ ली गई।';
+ }catch(e){
+ status.textContent='PDF नहीं खुली। दूसरी फाइल आजमाएँ।';
  }
 }
-</script>
 
-<section style="padding:25px;background:#fff;margin:20px auto;max-width:600px;border-radius:15px;color:#172033">
-<h2>💰 PrintSmart Billing</h2>
-
-<label>Print Type</label>
-<select id="printType" style="width:100%;padding:12px;margin:10px 0">
-<option value="2">Black & White - ₹2/page</option>
-<option value="10">Colour - ₹10/page</option>
-</select>
-
-<label>Total Pages</label>
-<input id="billPages" type="number" min="1" placeholder="Enter pages" style="width:100%;padding:12px;margin:10px 0">
-
-<button onclick="calculateBill()" style="background:#2585ff;color:white;padding:13px;border:0;border-radius:8px;width:100%">
-Calculate Bill
-</button>
-
-<h2 id="billResult" style="color:#1674ed;text-align:center"></h2>
-</section>
-
-<script>
-function calculateBill(){
- const pages=parseInt(document.getElementById('billPages').value);
+function makeOrder(){
+ const name=document.getElementById('customer').value.trim();
+ const mobile=document.getElementById('mobile').value.trim();
+ const pages=Math.floor(Number(document.getElementById('pages').value));
  const rate=Number(document.getElementById('printType').value);
- const result=document.getElementById('billResult');
 
- if(!Number.isInteger(pages)||pages<1){
-  result.textContent='Please enter valid pages';
-  return;
+ if(!name||!mobile||!Number.isInteger(pages)||pages<1){
+ alert('नाम, मोबाइल नंबर और सही पेज संख्या भरें।');return;
+ }
+ if(!/^[0-9]{10}$/.test(mobile)){
+ alert('10 अंकों का मोबाइल नंबर डालें।');return;
  }
 
- result.textContent='Total Bill: ₹'+(pages*rate);
+ const total=pages*rate;
+ const order={
+ name,mobile,pages,rate,total,
+ type:rate===2?'Black & White':'Colour',
+ date:new Date().toLocaleString('hi-IN')
+ };
+
+ orders.push(order);
+ updateDashboard();
+
+ document.getElementById('orderResult').innerHTML=
+ '<h3>ऑर्डर सफलतापूर्वक बना!</h3>'+
+ '<p>ग्राहक: '+escapeHTML(name)+'</p>'+
+ '<p>पेज: '+pages+'</p>'+
+ '<p>प्रिंट: '+order.type+'</p>'+
+ '<h2>कुल बिल: ₹'+total+'</h2>'+
+ '<small>ऑर्डर का विवरण इसी ब्राउज़र में रखा गया है।</small>';
+ document.getElementById('orderResult').classList.remove('hidden');
+}
+
+function escapeHTML(value){
+ return value.replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+ });
+}
+
+function updateDashboard(){
+ document.getElementById('orderCount').textContent=orders.length;
+ document.getElementById('earning').textContent=
+ orders.reduce((sum,o)=>sum+o.total,0);
+
+ document.getElementById('ordersList').innerHTML=
+ orders.map((o,i)=>
+ '<div class="result"><b>ऑर्डर '+(i+1)+'</b>'+
+ '<p>'+escapeHTML(o.name)+' | '+o.type+'</p>'+
+ '<p>'+o.pages+' पेज | ₹'+o.total+'</p>'+
+ '<small>'+o.date+'</small></div>'
+ ).join('')||'अभी कोई ऑर्डर नहीं है।';
 }
 </script>
+
 </body>
 </html>
-
-</body>
- </html>
- 
