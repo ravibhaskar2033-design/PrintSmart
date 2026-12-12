@@ -3,14 +3,14 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PrintSmart - Smart Printing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintSmart</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
  font-family:Arial,sans-serif;
- background:#f4f6fb;
+ background:#f3f6fc;
  color:#172033;
 }
 header{
@@ -19,47 +19,51 @@ header{
  padding:20px;
  text-align:center;
 }
-header h1{margin:0;color:#56a6ff}
+header h1{color:#56a6ff;margin:0}
 .hero{
- padding:65px 20px;
- text-align:center;
  background:#101b36;
  color:white;
+ padding:40px 20px;
+ text-align:center;
 }
-.hero h2{font-size:32px}
-.hero p{line-height:1.7;color:#d5dced}
-.btn{
- display:inline-block;
+.hero h2{font-size:28px}
+main{
+ max-width:600px;
+ margin:auto;
+ padding:20px;
+}
+.upload{
+ background:white;
+ padding:25px;
+ border-radius:15px;
+ box-shadow:0 3px 15px #0001;
+ text-align:center;
+}
+input[type=file]{
+ width:100%;
+ padding:15px;
+ margin:15px 0;
+ border:2px dashed #2585ff;
+ border-radius:10px;
+}
+button{
  background:#2585ff;
  color:white;
- padding:14px 25px;
+ border:0;
+ padding:13px 25px;
  border-radius:8px;
- text-decoration:none;
- margin-top:15px;
+ font-size:16px;
 }
-section{padding:35px 20px;text-align:center}
-.features{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
- max-width:650px;
- margin:auto;
+.result{
+ margin-top:20px;
+ padding:15px;
+ background:#edf5ff;
+ border-radius:10px;
+ display:none;
 }
-.box{
- background:white;
- padding:22px 10px;
- border-radius:12px;
- box-shadow:0 2px 10px #00000010;
-}
-.price{
- background:white;
- padding:30px;
- max-width:350px;
- margin:20px auto;
- border-radius:15px;
-}
-.price h2{color:#1674ed;font-size:35px}
+#status{color:#1674ed}
 footer{
+ margin-top:30px;
  background:#101b36;
  color:white;
  padding:20px;
@@ -71,50 +75,99 @@ footer{
 
 <header>
 <h1>PrintSmart</h1>
-<p>Smart Printing Management Software</p>
+<p>Smart Printing Management</p>
 </header>
 
 <div class="hero">
-<h2>आपकी दुकान, अब डिजिटल!</h2>
-<p>
-लोक सेवा केंद्र और Xerox दुकानों के लिए
-एक स्मार्ट प्रिंटिंग मैनेजमेंट सिस्टम।
-</p>
-<a href="#pricing" class="btn">शुरू करें</a>
+<h2>आपकी प्रिंटिंग अब स्मार्ट!</h2>
+<p>PDF चुनें और अपने कुल पेज जानें।</p>
 </div>
 
-<section>
-<h2>PrintSmart की सुविधाएँ</h2>
-<div class="features">
-<div class="box">📄<h3>PDF Upload</h3>
-<p>ग्राहक डॉक्यूमेंट अपलोड कर सकेंगे।</p></div>
-<div class="box">📱<h3>QR Code</h3>
-<p>QR से दुकान तक पहुँच।</p></div>
-<div class="box">💰<h3>Smart Billing</h3>
-<p>पेज के हिसाब से बिलिंग।</p></div>
-<div class="box">📊<h3>Dashboard</h3>
-<p>ऑर्डर और कमाई का हिसाब।</p></div>
-</div>
-</section>
+<main>
+<div class="upload">
+<h2>📄 PDF Upload</h2>
+<p>अपनी PDF फाइल चुनें</p>
 
-<section id="pricing">
-<h2>हमारा प्लान</h2>
-<div class="price">
-<h3>PrintSmart Monthly</h3>
-<h2>₹199 / महीना</h2>
-<p>पहले 7 दिन बिल्कुल मुफ्त</p>
-<p>कोई ऑटोमैटिक चार्ज नहीं।</p>
-<a href="mailto:printsmart@example.com" class="btn">
-शुरू करें
-</a>
+<input
+ type="file"
+ id="pdfFile"
+ accept="application/pdf,.pdf"
+>
+
+<button onclick="countPages()">
+पेज गिनें
+</button>
+
+<div class="result" id="result">
+<h3>PDF की जानकारी</h3>
+<p id="fileName"></p>
+<h2 id="pageCount"></h2>
 </div>
-</section>
+
+<p id="status"></p>
+</div>
+</main>
 
 <footer>
 <p>© 2026 PrintSmart</p>
 <p>Smart Printing. Smart Business.</p>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+async function countPages(){
+ const input=document.getElementById('pdfFile');
+ const status=document.getElementById('status');
+ const result=document.getElementById('result');
+
+ result.style.display='none';
+
+ if(!input.files.length){
+  status.textContent='पहले PDF फाइल चुनें।';
+  return;
+ }
+
+ const file=input.files[0];
+
+ if(file.type!=='application/pdf' &&
+ !file.name.toLowerCase().endsWith('.pdf')){
+  status.textContent='केवल PDF फाइल चुनें।';
+  return;
+ }
+
+ if(file.size>20*1024*1024){
+  status.textContent='फाइल 20 MB से छोटी रखें।';
+  return;
+ }
+
+ try{
+  status.textContent='PDF पढ़ी जा रही है...';
+
+  const data=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({
+   data:data
+  }).promise;
+
+  document.getElementById('fileName').textContent=
+   'फाइल: '+file.name;
+
+  document.getElementById('pageCount').textContent=
+   'कुल पेज: '+pdf.numPages;
+
+  result.style.display='block';
+  status.textContent='पेज सफलतापूर्वक गिने गए!';
+
+ }catch(error){
+  status.textContent=
+   'PDF नहीं खुली। दूसरी PDF चुनकर देखें।';
+ }
+}
+</script>
+
 </body>
-  </html>
-                
+ </html>
+ 
