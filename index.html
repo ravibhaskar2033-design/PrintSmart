@@ -168,6 +168,42 @@ async function countPages(){
 }
 </script>
 
+<section style="padding:25px;background:#fff;margin:20px auto;max-width:600px;border-radius:15px;color:#172033">
+<h2>💰 PrintSmart Billing</h2>
+
+<label>Print Type</label>
+<select id="printType" style="width:100%;padding:12px;margin:10px 0">
+<option value="2">Black & White - ₹2/page</option>
+<option value="10">Colour - ₹10/page</option>
+</select>
+
+<label>Total Pages</label>
+<input id="billPages" type="number" min="1" placeholder="Enter pages" style="width:100%;padding:12px;margin:10px 0">
+
+<button onclick="calculateBill()" style="background:#2585ff;color:white;padding:13px;border:0;border-radius:8px;width:100%">
+Calculate Bill
+</button>
+
+<h2 id="billResult" style="color:#1674ed;text-align:center"></h2>
+</section>
+
+<script>
+function calculateBill(){
+ const pages=parseInt(document.getElementById('billPages').value);
+ const rate=Number(document.getElementById('printType').value);
+ const result=document.getElementById('billResult');
+
+ if(!Number.isInteger(pages)||pages<1){
+  result.textContent='Please enter valid pages';
+  return;
+ }
+
+ result.textContent='Total Bill: ₹'+(pages*rate);
+}
+</script>
+</body>
+</html>
+
 </body>
  </html>
  
