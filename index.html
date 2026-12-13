@@ -240,5 +240,44 @@ function updateDashboard(){
 }
 </script>
 
+<!-- PrintSmart Subscription -->
+<section class="card" id="subscription">
+  <h2>👑 PrintSmart Subscription</h2>
+  <h1>₹199 / महीना</h1>
+  <p>पहले 7 दिन बिल्कुल मुफ्त</p>
+
+  <h3>UPI से भुगतान करें</h3>
+  <img src="upi-qr.jpg"
+       alt="PrintSmart UPI QR Code"
+       style="width:240px;max-width:100%;display:block;margin:15px auto;">
+
+  <p>₹199 भुगतान करने के बाद Transaction ID सुरक्षित रखें।</p>
+
+  <label>Transaction ID</label>
+  <input id="transactionId"
+         type="text"
+         placeholder="अपना Transaction ID डालें">
+
+  <p id="paymentMessage"></p>
+
+  <button onclick="submitPayment()">
+    भुगतान की जानकारी जमा करें
+  </button>
+</section>
+
+<script>
+function submitPayment() {
+  const id = document.getElementById("transactionId").value.trim();
+
+  if (!id) {
+    alert("Transaction ID डालें");
+    return;
+  }
+
+  document.getElementById("paymentMessage").textContent =
+    "Transaction ID नोट कर लें और संचालक को सत्यापन के लिए भेजें।";
+}
+</script>
+ 
 </body>
 </html>
