@@ -252,7 +252,11 @@ function updateDashboard(){
        style="width:240px;max-width:100%;display:block;margin:15px auto;">
 
   <p>₹199 भुगतान करने के बाद Transaction ID सुरक्षित रखें।</p>
+<label>केंद्र का नाम</label>
+<input id="shopName" placeholder="केंद्र का नाम">
 
+<label>संचालक का मोबाइल नंबर</label>
+<input id="shopMobile" type="tel" placeholder="मोबाइल नंबर">
   <label>Transaction ID</label>
   <input id="transactionId"
          type="text"
@@ -263,7 +267,11 @@ function updateDashboard(){
   <button onclick="submitPayment()">
     भुगतान की जानकारी जमा करें
   </button>
+ <button onclick="sendWhatsApp()">
+  WhatsApp पर Payment Details भेजें
+ </button>
 </section>
+
 
 <script>
 function submitPayment() {
@@ -276,6 +284,29 @@ function submitPayment() {
 
   document.getElementById("paymentMessage").textContent =
     "Transaction ID नोट कर लें और संचालक को सत्यापन के लिए भेजें।";
+ function sendWhatsAppApp() {
+  const name = document.getElementById("shopName").value.trim();
+  const mobile = document.getElementById("shopMobile").value.trim();
+  const txn = document.getElementById("transactionId").value.trim();
+
+  if (!name || !mobile || !txn) {
+    alert("कृपया सभी जानकारी भरें");
+    return;
+  }
+
+  const message =
+    "PrintSmart Subscription Payment\n" +
+    "केंद्र का नाम: " + name + "\n" +
+    "संचालक मोबाइल: " + mobile + "\n" +
+    "राशि: ₹199\n" +
+    "Transaction ID: " + txn;
+
+  const url =
+    "https://wa.me/918319016881?text=" +
+    encodeURIComponent(message);
+
+  window.open(url, "_blank");
+ }
 }
 </script>
  
