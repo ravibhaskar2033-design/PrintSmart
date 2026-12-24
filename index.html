@@ -309,6 +309,18 @@ function submitPayment() {
  }
 }
 </script>
- 
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://ghdjlhzzrkhwqgpzovjy.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_auAwWRBP7daFaK7phAizTw_walEHEAj";
+
+const supabaseClient = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("PrintSmart Supabase Connected!");
+</script>
 </body>
 </html>
