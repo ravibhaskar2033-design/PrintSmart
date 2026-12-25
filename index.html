@@ -271,7 +271,7 @@ function updateDashboard(){
   WhatsApp पर Payment Details भेजें
  </button>
 </section>
-<script>
+
 function submitPayment() {
   const id = document.getElementById("transactionId").value.trim();
 
@@ -282,7 +282,9 @@ function submitPayment() {
 
   document.getElementById("paymentMessage").textContent =
     "Transaction ID नोट कर लें और संचालक को सत्यापन के लिए भेजें।";
- function sendWhatsAppApp() {
+}
+
+function sendWhatsAppApp() {
   const name = document.getElementById("shopName").value.trim();
   const mobile = document.getElementById("shopMobile").value.trim();
   const txn = document.getElementById("transactionId").value.trim();
@@ -304,9 +306,8 @@ function submitPayment() {
     encodeURIComponent(message);
 
   window.open(url, "_blank");
- }
 }
-
+</script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
